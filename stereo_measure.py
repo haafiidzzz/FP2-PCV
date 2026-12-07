@@ -7,7 +7,7 @@ import cv2
 import numpy as np
 
 
-CALIBRATION_FILE = Path("calibration/stereo_calibration_yuke.yaml")
+CALIBRATION_FILE = Path("calibration/stereo_calibration.yaml")
 REPORT_FILE = Path("result/measurements.csv")
 UNIT_TO_METERS = {"m": 1.0, "cm": 0.01, "mm": 0.001}
 MEASUREMENT_KEYS = {
@@ -203,6 +203,39 @@ def distance_in_centimeters(start_xyz, end_xyz) -> float:
     return distance
 
 
+def measurement_overlay_lines(
+    results: dict[str, Measurement],
+    manual_values: dict[str, float | None],
+) -> list[str]:
+    lines = []
+    for label, manual_key in MEASUREMENT_KEYS.values():
+        result = results.get(label)
+        if result is None:
+            text = f"{label}: not measured"
+            manual = manual_values[manual_key]
+            if manual is not None:
+                text += f" | reference {manual:.1f} cm"
+        else:
+            text = f"{label}: {result.measured_cm:.1f} cm"
+            if result.manual_cm is not None:
+                text += (
+                    f" | ref {result.manual_cm:.1f} cm"
+                    f" | error {result.absolute_error_cm:.1f} cm"
+                    f" ({result.relative_error_percent:.1f}%)"
+                )
+        lines.append(text)
+    return lines
+
+
+def point_overlay_text(pixel: tuple[int, int], xyz) -> str:
+    if xyz is None:
+        return f"Pixel {pixel}: no valid stereo depth"
+    return (
+        f"Pixel {pixel}: X={xyz[0]:.3f} m, "
+        f"Y={xyz[1]:.3f} m, Z={xyz[2]:.3f} m"
+    )
+
+
 def draw_rectification(left: np.ndarray, right: np.ndarray, points: dict):
     pair = np.hstack((left, right))
     height, width = left.shape[:2]
@@ -374,40 +407,79 @@ class MeasurementApp:
                 2,
                 cv2.LINE_AA,
             )
+            point_text = point_overlay_text(
+                self.selected_pixel, point_at(frame, self.selected_pixel)
+            )
+        else:
+            point_text = None
         if self.first_endpoint is not None:
             cv2.circle(image, self.first_endpoint[0], 6, (0, 255, 255), 2)
 
-        labels = list(self.results.values())
-        colors = ((255, 0, 255), (0, 165, 255), (255, 255, 0), (0, 255, 255))
-        for index, result in enumerate(labels):
-            color = colors[index % len(colors)]
-            cv2.line(image, result.start_pixel, result.end_pixel, color, 2)
-            cv2.circle(image, result.start_pixel, 5, color, -1)
-            cv2.circle(image, result.end_pixel, 5, color, -1)
-            text = f"{result.label}: {result.measured_cm:.1f} cm"
-            if result.relative_error_percent is not None:
-                text += f" (error {result.relative_error_percent:.1f}%)"
+        for result in self.results.values():
+            cv2.line(image, result.start_pixel, result.end_pixel, (0, 255, 255), 2)
+            cv2.circle(image, result.start_pixel, 5, (0, 255, 255), -1)
+            cv2.circle(image, result.end_pixel, 5, (0, 255, 255), -1)
+
+        for index, text in enumerate(
+            measurement_overlay_lines(self.results, self.manual_values)
+        ):
+            origin = (12, 22 + index * 20)
+            cv2.putText(
+                image, text, origin, cv2.FONT_HERSHEY_SIMPLEX, 0.42, (0, 0, 0), 3
+            )
             cv2.putText(
                 image,
                 text,
-                (12, 28 + index * 24),
+                origin,
                 cv2.FONT_HERSHEY_SIMPLEX,
-                0.55,
-                color,
-                2,
+                0.42,
+                (255, 255, 255),
+                1,
+            )
+
+        if point_text is not None:
+            origin = (12, image.shape[0] - 40)
+            cv2.putText(
+                image,
+                point_text,
+                origin,
+                cv2.FONT_HERSHEY_SIMPLEX,
+                0.42,
+                (0, 0, 0),
+                3,
+            )
+            cv2.putText(
+                image,
+                point_text,
+                origin,
+                cv2.FONT_HERSHEY_SIMPLEX,
+                0.42,
+                (0, 255, 255),
+                1,
             )
 
         if self.active_measurement is not None:
-            text = f"{self.active_measurement[0]}: click two endpoints"
-            cv2.putText(
-                image,
-                text,
-                (12, image.shape[0] - 16),
-                cv2.FONT_HERSHEY_SIMPLEX,
-                0.55,
-                (0, 255, 255),
-                2,
-            )
+            instruction = f"{self.active_measurement[0]}: click two endpoints"
+        else:
+            instruction = "h person | l length | w width | o object height | Space pause"
+        cv2.putText(
+            image,
+            instruction,
+            (12, image.shape[0] - 14),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            0.38,
+            (0, 0, 0),
+            3,
+        )
+        cv2.putText(
+            image,
+            instruction,
+            (12, image.shape[0] - 14),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            0.38,
+            (255, 255, 255),
+            1,
+        )
         return image
 
     def _handle_key(self, key: int, paused: bool) -> tuple[bool, bool]:

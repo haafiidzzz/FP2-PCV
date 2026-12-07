@@ -10,7 +10,9 @@ from stereo_measure import (
     StereoCalibration,
     StereoFrame,
     distance_in_centimeters,
+    measurement_overlay_lines,
     point_at,
+    point_overlay_text,
     save_measurements,
 )
 
@@ -21,9 +23,9 @@ class StereoMeasurementTests(unittest.TestCase):
 
         self.assertAlmostEqual(distance, 5.0)
 
-    def test_yuke_calibration_uses_centimeter_to_meter_scale(self):
+    def test_calibration_uses_centimeter_to_meter_scale(self):
         calibration = StereoCalibration.read(
-            Path("calibration/stereo_calibration_yuke.yaml"), "cm"
+            Path("calibration/stereo_calibration.yaml"), "cm"
         )
 
         self.assertEqual(calibration.image_size, (640, 480))
@@ -50,6 +52,40 @@ class StereoMeasurementTests(unittest.TestCase):
         point = point_at(frame, (0, 0), radius=1)
 
         self.assertEqual(point, (3.0, 4.0, 5.0))
+
+    def test_point_overlay_formats_metric_coordinates(self):
+        text = point_overlay_text((352, 231), (0.466, -0.173, 1.453))
+
+        self.assertEqual(
+            text,
+            "Pixel (352, 231): X=0.466 m, Y=-0.173 m, Z=1.453 m",
+        )
+
+    def test_measurement_overlay_shows_height_reference_and_object_status(self):
+        result = Measurement(
+            "Subject height",
+            (10, 20),
+            (15, 200),
+            measured_cm=170.0,
+            manual_cm=169.0,
+        )
+        lines = measurement_overlay_lines(
+            {"Subject height": result},
+            {
+                "person_height_cm": 169.0,
+                "object_length_cm": None,
+                "object_width_cm": None,
+                "object_height_cm": None,
+            },
+        )
+
+        self.assertIn(
+            "Subject height: 170.0 cm | ref 169.0 cm | error 1.0 cm (0.6%)",
+            lines,
+        )
+        self.assertIn("Object length: not measured", lines)
+        self.assertIn("Object width: not measured", lines)
+        self.assertIn("Object height: not measured", lines)
 
     def test_report_saves_manual_comparison(self):
         result = Measurement(
