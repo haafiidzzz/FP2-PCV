@@ -4,19 +4,6 @@ A stereo-video measurement program for showing rectification and disparity,
 reading 3D points, and estimating a subject's height and a held object's
 length, width, and height. Image processing uses OpenCV and NumPy.
 
-## Calibration source
-
-This project uses `calibration/stereo_calibration.yaml`, shared by Yuke
-with the instructor's permission. The calibration matrices are used as supplied;
-this repository does not claim that its author captured or calibrated that
-camera pair. The source is acknowledged so the borrowed calibration is clear.
-
-The Yuke translation has magnitude about `10.357` calibration units, confirmed
-to be centimeters. The program's default `--calibration-unit cm` is therefore
-appropriate; reprojected 3D coordinates are converted to meters for processing,
-and measurements are reported in centimeters. The YAML image size is 640 x 480;
-use videos from the matching stereo setup and resolution.
-
 ## Supplied recording and evaluation
 
 The synchronized left/right recording used for this submission is included in
