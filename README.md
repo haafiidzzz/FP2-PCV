@@ -1,8 +1,9 @@
 # Stereo Measurement
 
-A stereo-video measurement program for showing rectification and disparity,
-reading 3D points, and estimating a subject's height and a held object's
-length, width, and height. Image processing uses OpenCV and NumPy.
+A stereo-video project with three separate program outputs: stereo
+rectification, disparity with selected-point 3D coordinates, and subject/object measurement.
+Image processing uses OpenCV and NumPy. Shared calibration and geometry code
+lives in `stereo_common.py`.
 
 ## Supplied recording and evaluation
 
@@ -17,7 +18,7 @@ with the references to generate `result/measurements.csv`; its measured values
 must be filled from the actual interactive run, not estimated from the video:
 
 ```bash
-.venv/bin/python stereo_measure.py \
+.venv/bin/python measurement.py \
   --left video/left/20261206_001902.mp4 \
   --right video/right/20261206_001902.mp4 \
   --person-height-cm 169 \
@@ -38,63 +39,77 @@ python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 ```
 
-## Run a synchronized video pair
+## Three program outputs
 
-Use the included synchronized left/right stereo videos:
+All commands use the synchronized left/right video pair and the same
+calibration. Run each output separately.
+
+### 1. Rectification
+
+Shows the rectified left and right frames with horizontal guide lines. Click
+the same visual feature once in each half to display its row difference. The
+on-screen labels identify each camera view and show the row difference and
+controls.
 
 ```bash
-.venv/bin/python stereo_measure.py \
+.venv/bin/python rectification.py \
   --left video/left/20261206_001902.mp4 \
   --right video/right/20261206_001902.mp4
 ```
 
+### 2. Disparity and 3D coordinates
+
+Shows the stereo heatmap. Click a point on the rectified left image to display
+its pixel coordinates and X/Y/Z coordinates in meters, both on screen and in
+the terminal.
+
+```bash
+.venv/bin/python disparity_distance.py \
+  --left video/left/20261206_001902.mp4 \
+  --right video/right/20261206_001902.mp4
+```
+
+### 3. Measurement
+
+Press `h`, `l`, `w`, or `o`, then click the two endpoints to measure subject
+height, object length, width, or height. Results are in centimeters and saved
+to `result/measurements.csv` when the program exits. On-screen labels show the
+active measurement, click status, selected endpoints, and recent results.
+
+```bash
+.venv/bin/python measurement.py \
+  --left video/left/20261206_001902.mp4 \
+  --right video/right/20261206_001902.mp4 \
+  --person-height-cm 169 \
+  --object-length-cm 24
+```
+
+The manual reference arguments are optional. Add
+`--object-width-cm` and `--object-height-cm` only after measuring those
+dimensions physically.
+
+## Video input requirements
+
 Both files must be synchronized, use the same dimensions, and match the
 calibration's 640 x 480 image size. The video frames loop at the end.
-
-### Measuring
-
-Pause at a frame with `Space`, then choose a measurement and click its two
-endpoints on the RGB window:
-
-| Key | Measurement | Endpoints |
-|---|---|---|
-| `h` | Subject height | Top of head and bottom of visible feet |
-| `l` | Object length | Ends of the object's longest side |
-| `w` | Object width | Ends of the perpendicular side |
-| `o` | Object height | Bottom and top of the object |
-
-Measurements are reported in centimeters. In the rectified-pair window, click
-the same visual feature in the left and right views. The displayed row
-difference should be near zero. The disparity heatmap is normalized for
-display and is not itself a metric distance scale.
-
-The video window shows the 3D coordinates of the selected pixel and a live
-summary of subject height and object length, width, and height. Press `h`, `l`,
-`w`, or `o` and click the two endpoints to calculate each measurement.
-
-Press `c` to clear measurements and selected points, right-click to clear the
-selection in the active image window, and `q` or `Esc` to quit. Completed
-measurements are written to `result/measurements.csv`.
 
 ### Compare with physical measurements
 
 Measure the subject and all three object dimensions manually. Pass those actual
-values in centimeters to have the program report absolute and relative error.
+values in centimeters to the measurement program to report the comparison.
 For example, the supplied manual reference for the subject is 169 cm:
 
 ```bash
-.venv/bin/python stereo_measure.py \
+.venv/bin/python measurement.py \
   --left video/left/20261206_001902.mp4 \
   --right video/right/20261206_001902.mp4 \
   --person-height-cm 169
 ```
 
 The optional object arguments are `--object-length-cm`, `--object-width-cm`,
-and `--object-height-cm`. The supplied 169 cm subject height is displayed as
-the manual reference and used to calculate error. Use actual tape-measured
-object dimensions for these optional arguments; do not use estimates as
-evaluation ground truth. The CSV stores the program measurement, manual
-reference, and errors when a reference was supplied.
+and `--object-height-cm`. Use actual tape-measured dimensions as evaluation
+ground truth. The CSV stores each program measurement and the manual comparison
+when a reference was supplied.
 
 ## Tests
 
