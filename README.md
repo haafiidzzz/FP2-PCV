@@ -22,10 +22,7 @@ Hasil pengukuran dan perbandingannya disimpan ke `result/measurements.csv`.
 
 ```powershell
 .\.venv\Scripts\python.exe measurement.py --left "video\left\20261206_001902.mp4" --right "video\right\20261206_001902.mp4"
-```
-
-Untuk laporan, catat hasil aktual program dan error-nya terhadap ukuran manual.
-Sertakan juga screenshot rectification dan disparity sebagai bukti.
+``
 
 ## Video bukti
 
