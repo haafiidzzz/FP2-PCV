@@ -1,103 +1,115 @@
-# Stereo Measurement
+# Pengukuran Stereo
 
-A stereo-video project with three separate program outputs: stereo
-rectification, disparity with selected-point 3D coordinates, and subject/object measurement.
-Image processing uses OpenCV and NumPy. Shared calibration and geometry code
-lives in `stereo_common.py`.
+**Nama:** Hafidz Ulum Ramadhani
 
-## Supplied recording and evaluation
+**NRP:** 5024241014
 
-The synchronized left/right recording used for this submission is included in
-`video/left/20261206_001902.mp4` and `video/right/20261206_001902.mp4`. Both
-files are 640 x 480 at 30 fps and contain 1514 frames (about 50.5 seconds).
+Proyek ini menggunakan video stereo untuk melakukan rectifikasi, menghitung
+disparity dan koordinat 3D titik yang dipilih, serta mengukur dimensi subjek
+dan objek. Pengolahan citra menggunakan OpenCV dan NumPy. Kode geometri stereo
+bersama terdapat di `stereo_common.py`.
 
-The manual references are a subject height of 169 cm and object dimensions of
-24 cm long, 12 cm wide, and 12 cm high. These are the measurement program's
-default reference values. Run the program to generate `result/measurements.csv`;
-its measured values must come from the actual interactive run, not be estimated
-from the video:
+## Video dan evaluasi
+
+Pasangan video kiri dan kanan yang digunakan tersedia di
+`video/left/20261206_001902.mp4` dan `video/right/20261206_001902.mp4`.
+Keduanya berukuran 640 x 480, memiliki 30 fps, dan berisi 1514 frame (sekitar
+50,5 detik).
+
+Referensi pengukuran manual yang digunakan sebagai nilai bawaan program adalah
+tinggi subjek 169 cm serta dimensi objek: panjang 24 cm, lebar 12 cm, dan tinggi
+12 cm. Jalankan program pengukuran untuk membuat `result/measurements.csv`.
+Nilai hasil program harus berasal dari pengukuran interaktif yang sebenarnya,
+bukan perkiraan dari video:
 
 ```powershell
 .\.venv\Scripts\python.exe measurement.py --left "video\left\20261206_001902.mp4" --right "video\right\20261206_001902.mp4"
 ```
 
-In the report, record the resulting measured value and error for subject height
-and all three object dimensions. Also capture evidence from the run showing
-rectified row alignment and the disparity view.
+Dalam laporan, catat hasil pengukuran program dan selisihnya terhadap ukuran
+manual untuk tinggi subjek dan ketiga dimensi objek. Sertakan juga bukti
+tampilan rectifikasi yang menunjukkan keselarasan baris serta tampilan
+disparity.
 
-## Install
+## Video bukti
 
-From PowerShell in the project folder, create a virtual environment and install
-the two external dependencies:
+Video bukti proyek tersedia di [Google Drive](https://drive.google.com/drive/folders/1FRvcHYmijD0v0VKa7Vh1XJPZtt0pKDnv?usp=drive_link).
+
+## Instalasi
+
+Jalankan perintah berikut dari PowerShell di folder proyek untuk membuat
+virtual environment dan memasang dependensi:
 
 ```powershell
 py -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-## Three program outputs
+## Tiga keluaran program
 
-All commands use the synchronized left/right video pair and the same
-calibration. Run each output separately.
+Semua perintah menggunakan pasangan video kiri dan kanan yang tersinkron serta
+kalibrasi yang sama. Jalankan setiap program secara terpisah.
 
-### 1. Rectification
+### 1. Rectifikasi
 
-Shows the rectified left and right frames with horizontal guide lines. Click
-the same visual feature once in each half to display its row difference. The
-on-screen labels identify each camera view and show the row difference and
-controls.
+Menampilkan frame kiri dan kanan yang sudah diretifikasi, dilengkapi garis
+panduan horizontal. Klik fitur visual yang sama pada kedua tampilan untuk
+menampilkan selisih barisnya. Label pada layar menunjukkan tampilan kamera kiri
+dan kanan, selisih baris, serta kontrol program.
 
 ```powershell
 .\.venv\Scripts\python.exe rectification.py --left "video\left\20261206_001902.mp4" --right "video\right\20261206_001902.mp4"
 ```
 
-### 2. Disparity and 3D coordinates
+### 2. Disparity dan koordinat 3D
 
-Shows the stereo heatmap. Click a point on the rectified left image to display
-its pixel coordinates and X/Y/Z coordinates in meters, both on screen and in
-the terminal.
+Menampilkan heatmap stereo. Klik titik pada gambar kiri yang sudah diretifikasi
+untuk melihat koordinat piksel dan koordinat X/Y/Z dalam meter, baik pada layar
+maupun di terminal.
 
 ```powershell
 .\.venv\Scripts\python.exe disparity_distance.py --left "video\left\20261206_001902.mp4" --right "video\right\20261206_001902.mp4"
 ```
 
-### 3. Measurement
+### 3. Pengukuran
 
-Press `h`, `l`, `w`, or `o`, then click the two endpoints to measure subject
-height, object length, width, or height. Results are in centimeters and saved
-to `result/measurements.csv` when the program exits. On-screen labels show the
-active measurement, click status, selected endpoints, and recent results.
+Tekan `h`, `l`, `w`, atau `o`, lalu klik dua titik ujung dimensi yang ingin
+diukur: tinggi subjek, panjang objek, lebar objek, atau tinggi objek. Hasil
+ditampilkan dalam sentimeter dan disimpan ke `result/measurements.csv` ketika
+program keluar. Label di layar menunjukkan jenis pengukuran aktif, status
+pemilihan titik, dan hasil terbaru.
 
 ```powershell
 .\.venv\Scripts\python.exe measurement.py --left "video\left\20261206_001902.mp4" --right "video\right\20261206_001902.mp4"
 ```
 
-The default manual references are 169 cm for subject height, 24 cm for object
-length, and 12 cm each for object width and height. Pass
-`--person-height-cm`, `--object-length-cm`, `--object-width-cm`, or
-`--object-height-cm` to override a reference.
+Nilai referensi bawaan adalah 169 cm untuk tinggi subjek, 24 cm untuk panjang
+objek, serta masing-masing 12 cm untuk lebar dan tinggi objek. Gunakan argumen
+`--person-height-cm`, `--object-length-cm`, `--object-width-cm`, atau
+`--object-height-cm` untuk mengganti nilai referensi.
 
-## Video input requirements
+## Ketentuan video masukan
 
-Both files must be synchronized, use the same dimensions, and match the
-calibration's 640 x 480 image size. The video frames loop at the end.
+Kedua video harus tersinkron, memiliki dimensi yang sama, dan sesuai dengan
+ukuran citra kalibrasi 640 x 480. Setelah mencapai akhir, video akan diputar
+kembali dari awal.
 
-### Compare with physical measurements
+### Perbandingan dengan pengukuran fisik
 
-Measure the subject and all three object dimensions manually. The program uses
-the recorded references by default; pass different actual values in
-centimeters to override them. For example:
+Ukur tinggi subjek dan ketiga dimensi objek secara manual. Program menggunakan
+nilai referensi yang tercantum di atas secara bawaan. Untuk menggunakan nilai
+lain, berikan nilai aktual dalam sentimeter melalui argumen program. Contoh:
 
 ```powershell
 .\.venv\Scripts\python.exe measurement.py --left "video\left\20261206_001902.mp4" --right "video\right\20261206_001902.mp4" --person-height-cm 170
 ```
 
-The other override arguments are `--object-length-cm`, `--object-width-cm`,
-and `--object-height-cm`. Use actual tape-measured dimensions as evaluation
-ground truth. The CSV stores each program measurement and its manual
-comparison.
+Argumen pengganti lainnya adalah `--object-length-cm`, `--object-width-cm`,
+dan `--object-height-cm`. Gunakan hasil pengukuran fisik sebagai nilai acuan
+evaluasi. CSV menyimpan hasil pengukuran program beserta perbandingannya dengan
+nilai manual.
 
-## Tests
+## Menjalankan tes
 
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
