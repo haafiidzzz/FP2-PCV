@@ -68,8 +68,10 @@ def main():
     parser.add_argument("--left", type=Path, required=True); parser.add_argument("--right", type=Path, required=True)
     parser.add_argument("--calibration", type=Path, default=CALIBRATION_FILE)
     parser.add_argument("--output", type=Path, default=Path("result/measurements.csv"))
-    parser.add_argument("--person-height-cm", type=float); parser.add_argument("--object-length-cm", type=float)
-    parser.add_argument("--object-width-cm", type=float); parser.add_argument("--object-height-cm", type=float)
+    parser.add_argument("--person-height-cm", type=float, default=169.0)
+    parser.add_argument("--object-length-cm", type=float, default=24.0)
+    parser.add_argument("--object-width-cm", type=float, default=12.0)
+    parser.add_argument("--object-height-cm", type=float, default=12.0)
     args = parser.parse_args()
     manual = {"Subject height": args.person_height_cm, "Object length": args.object_length_cm, "Object width": args.object_width_cm, "Object height": args.object_height_cm}
     processor = StereoProcessor(StereoCalibration.read(args.calibration))
